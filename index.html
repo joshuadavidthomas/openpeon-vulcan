@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en" class="scheme-only-dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Preview the OpenPeon Vulcan sound pack, inspired by Beaner and Ken's Birmingham radio character.">
+  <title>OpenPeon Vulcan — Broadcast Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --iron: oklch(0.16 0.012 55);
+      --iron-raised: oklch(0.205 0.014 55);
+      --iron-soft: oklch(0.25 0.016 55);
+      --scale: oklch(0.73 0.018 65);
+      --chalk: oklch(0.94 0.016 78);
+      --furnace: oklch(0.7 0.19 48);
+      --furnace-hot: oklch(0.8 0.17 64);
+      --signal: oklch(0.61 0.22 28);
+      --rule: color-mix(in oklch, var(--scale) 20%, transparent);
+      --display: "Barlow Condensed", sans-serif;
+      --body: "Atkinson Hyperlegible Next", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 20rem;
+      background: var(--iron);
+      color: var(--chalk);
+      font-family: var(--body);
+      font-size: 1rem;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--furnace-hot); outline-offset: 4px; }
+
+    .site-shell { isolation: isolate; min-height: 100dvh; padding-bottom: 8.5rem; }
+    .wrap { width: min(100% - 2rem, 76rem); margin-inline: auto; }
+
+    .masthead {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--rule);
+      padding: clamp(1.25rem, 3vw, 2rem) 0 clamp(3.5rem, 9vw, 7.5rem);
+    }
+    .masthead::after {
+      position: absolute;
+      right: -8rem;
+      bottom: -10rem;
+      width: 28rem;
+      height: 28rem;
+      border: 1px solid color-mix(in oklch, var(--furnace) 18%, transparent);
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 4rem var(--iron), inset 0 0 0 calc(4rem + 1px) color-mix(in oklch, var(--furnace) 14%, transparent), inset 0 0 0 8rem var(--iron), inset 0 0 0 calc(8rem + 1px) color-mix(in oklch, var(--furnace) 11%, transparent);
+      content: "";
+      pointer-events: none;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .station-id {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      font-family: var(--display);
+      font-size: .95rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .on-air { width: .65rem; height: .65rem; border-radius: 50%; background: var(--signal); box-shadow: 0 0 .8rem color-mix(in oklch, var(--signal) 65%, transparent); }
+    .repo-link { padding: .55rem 0; color: var(--scale); text-underline-offset: .3em; }
+    .repo-link:hover { color: var(--chalk); }
+    .hero { position: relative; z-index: 1; padding-top: clamp(4rem, 10vw, 8rem); }
+    .hero h1 {
+      max-width: 12ch;
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(4.25rem, 14vw, 9rem);
+      font-weight: 700;
+      letter-spacing: -.035em;
+      line-height: .82;
+      text-wrap: balance;
+      text-transform: uppercase;
+    }
+    .hero h1 span { color: var(--furnace); }
+    .hero-copy { display: grid; gap: 1.5rem; margin-top: clamp(2rem, 5vw, 3.5rem); }
+    .hero-copy p { max-width: 60ch; margin: 0; color: var(--scale); font-size: clamp(1.05rem, 2vw, 1.25rem); text-wrap: pretty; }
+    .hero-copy strong { color: var(--chalk); font-weight: 500; }
+    .hero-meta { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; }
+    .hero-meta p:last-child { text-align: right; }
+
+    .channel-nav { border-bottom: 1px solid var(--rule); background: var(--iron); }
+    .channel-nav .wrap { display: flex; gap: 1.5rem; overflow-x: auto; padding-block: .9rem; scrollbar-width: none; }
+    .channel-nav a { flex: none; color: var(--scale); font-family: var(--display); font-size: .95rem; font-weight: 600; letter-spacing: .04em; text-decoration: none; }
+    .channel-nav a:hover { color: var(--furnace-hot); }
+
+    .archive { padding-block: clamp(3.5rem, 7vw, 6rem); }
+    .channels { display: grid; gap: clamp(3rem, 7vw, 6rem); }
+    .channel { scroll-margin-top: 1rem; }
+    .channel-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1rem; padding-bottom: .8rem; border-bottom: 1px solid var(--rule); }
+    .channel h3 { margin: 0; font-family: var(--display); font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 600; letter-spacing: -.02em; }
+    .channel-number { color: var(--furnace); font-family: var(--display); font-size: 1rem; font-variant-numeric: tabular-nums; }
+    .clip-list { margin: 0; padding: 0; list-style: none; }
+    .clip { border-bottom: 1px solid var(--rule); }
+    .clip-button { display: grid; width: 100%; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: center; gap: 1rem; border: 0; background: transparent; padding: 1rem 0; text-align: left; cursor: pointer; }
+    .play-icon { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid var(--rule); border-radius: 50%; color: var(--furnace-hot); }
+    .play-icon svg { width: 1rem; height: 1rem; fill: currentColor; }
+    .clip-label { min-width: 0; font-size: 1.05rem; text-wrap: pretty; }
+    .clip-duration { color: var(--scale); font-size: .9rem; font-variant-numeric: tabular-nums; }
+    .clip-button:hover .play-icon { border-color: var(--furnace); background: var(--furnace); color: var(--iron); }
+    .clip-button[aria-current="true"] .play-icon { border-color: var(--furnace); background: var(--furnace); color: var(--iron); }
+    .clip-button[aria-current="true"] .clip-label { color: var(--furnace-hot); }
+
+    .player-shell { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; border-top: 1px solid color-mix(in oklch, var(--furnace) 38%, transparent); background: color-mix(in oklch, var(--iron-raised) 94%, transparent); backdrop-filter: blur(14px); }
+    .player { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem; padding-block: .85rem; }
+    .master-play { display: grid; position: relative; width: 3rem; height: 3rem; place-items: center; border: 0; border-radius: 50%; background: var(--furnace); color: var(--iron); cursor: pointer; }
+    .master-play svg { width: 1.1rem; height: 1.1rem; fill: currentColor; }
+    .player-copy { min-width: 0; }
+    .player-status { color: var(--furnace-hot); font-family: var(--display); font-size: .85rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+    .now-playing { overflow: hidden; margin: .08rem 0 .45rem; font-size: .95rem; text-overflow: ellipsis; white-space: nowrap; }
+    .timeline-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .75rem; }
+    .timeline { width: 100%; height: 1rem; margin: 0; accent-color: var(--furnace); cursor: pointer; }
+    .time { min-width: 5.25rem; color: var(--scale); font-size: .8rem; font-variant-numeric: tabular-nums; text-align: right; }
+    .loading, .error { padding: 4rem 0; color: var(--scale); }
+    .error { color: var(--furnace-hot); }
+
+    @media (min-width: 44rem) {
+      .clip-button { padding-block: 1.1rem; }
+      .player { grid-template-columns: auto minmax(12rem, .8fr) minmax(16rem, 1.2fr); }
+      .now-playing { margin: 0; }
+      .timeline-row { grid-column: 3; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="site-shell">
+    <header class="masthead">
+      <div class="wrap">
+        <div class="topbar">
+          <div class="station-id"><span class="on-air" aria-hidden="true"></span> Broadcasting high above Red Mountain</div>
+          <a class="repo-link" href="https://github.com/joshuadavidthomas/openpeon-vulcan">GitHub</a>
+        </div>
+        <div class="hero">
+          <h1>Have a nice <span>Vulcan</span> day!</h1>
+          <div class="hero-copy">
+            <p>A PeonPing sound pack inspired by Beaner and Ken's Birmingham radio character: a booming, weather-reporting iron statue with bad jokes and huge iron buttocks.</p>
+            <div class="hero-meta">
+              <p><strong>36 clips</strong><br>Forged for 9 hooks</p>
+              <p>OpenPeon / CESP 1.0</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="channel-nav" aria-label="Sound hooks">
+      <div class="wrap" id="channel-nav"></div>
+    </nav>
+
+    <section class="archive">
+      <div class="wrap">
+        <div class="channels" id="channels"><p class="loading">Tuning the receiver…</p></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="player-shell" aria-label="Audio player">
+    <div class="player wrap">
+      <button class="master-play" id="master-play" type="button" aria-label="Play current clip" disabled></button>
+      <div class="player-copy">
+        <div class="player-status" id="player-status">Receiver ready</div>
+        <p class="now-playing" id="now-playing">Choose a broadcast from the archive</p>
+      </div>
+      <div class="timeline-row">
+        <input class="timeline" id="timeline" type="range" min="0" max="100" value="0" step="0.1" aria-label="Playback position" disabled>
+        <span class="time" id="time">0:00 / 0:00</span>
+      </div>
+      <audio id="audio" preload="metadata"></audio>
+    </div>
+  </div>
+
+  <script>
+    const playIcon = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.75 3.7a1 1 0 0 1 1.53-.85l9 6.3a1 1 0 0 1 0 1.7l-9 6.3a1 1 0 0 1-1.53-.85V3.7Z"/></svg>';
+    const pauseIcon = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5A1.5 1.5 0 0 1 6.5 2h1A1.5 1.5 0 0 1 9 3.5v13A1.5 1.5 0 0 1 7.5 18h-1A1.5 1.5 0 0 1 5 16.5v-13Zm6 0A1.5 1.5 0 0 1 12.5 2h1A1.5 1.5 0 0 1 15 3.5v13a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-13Z"/></svg>';
+    const audio = document.querySelector('#audio');
+    const masterPlay = document.querySelector('#master-play');
+    const timeline = document.querySelector('#timeline');
+    const time = document.querySelector('#time');
+    const nowPlaying = document.querySelector('#now-playing');
+    const playerStatus = document.querySelector('#player-status');
+    let activeButton = null;
+
+    masterPlay.innerHTML = playIcon;
+
+    const formatTime = seconds => {
+      if (!Number.isFinite(seconds)) return '0:00';
+      const minutes = Math.floor(seconds / 60);
+      return `${minutes}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+    };
+
+    const slugify = value => value.replaceAll('.', '-');
+
+    const setPlayingState = playing => {
+      masterPlay.innerHTML = playing ? pauseIcon : playIcon;
+      masterPlay.setAttribute('aria-label', playing ? 'Pause current clip' : 'Play current clip');
+      playerStatus.textContent = playing ? 'Now forging' : 'Broadcast paused';
+      if (activeButton) activeButton.querySelector('.play-icon').innerHTML = playing ? pauseIcon : playIcon;
+    };
+
+    const selectClip = (button, sound) => {
+      if (activeButton && activeButton !== button) {
+        activeButton.removeAttribute('aria-current');
+        activeButton.querySelector('.play-icon').innerHTML = playIcon;
+      }
+      activeButton = button;
+      button.setAttribute('aria-current', 'true');
+      audio.src = sound.file;
+      nowPlaying.textContent = sound.label;
+      masterPlay.disabled = false;
+      timeline.disabled = false;
+      audio.play();
+    };
+
+    masterPlay.addEventListener('click', () => audio.paused ? audio.play() : audio.pause());
+    audio.addEventListener('play', () => setPlayingState(true));
+    audio.addEventListener('pause', () => setPlayingState(false));
+    audio.addEventListener('ended', () => {
+      setPlayingState(false);
+      playerStatus.textContent = 'Broadcast complete';
+    });
+    audio.addEventListener('timeupdate', () => {
+      timeline.value = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+      time.textContent = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`;
+    });
+    audio.addEventListener('loadedmetadata', () => {
+      time.textContent = `0:00 / ${formatTime(audio.duration)}`;
+      if (activeButton) activeButton.querySelector('.clip-duration').textContent = formatTime(audio.duration);
+    });
+    timeline.addEventListener('input', () => {
+      if (audio.duration) audio.currentTime = (timeline.value / 100) * audio.duration;
+    });
+
+    fetch('openpeon.json')
+      .then(response => {
+        if (!response.ok) throw new Error(`Manifest request failed: ${response.status}`);
+        return response.json();
+      })
+      .then(pack => {
+        const nav = document.querySelector('#channel-nav');
+        const channels = document.querySelector('#channels');
+        channels.replaceChildren();
+
+        Object.entries(pack.categories).forEach(([hook, category], index) => {
+          const id = slugify(hook);
+          const navLink = document.createElement('a');
+          navLink.href = `#${id}`;
+          navLink.textContent = hook;
+          nav.append(navLink);
+
+          const section = document.createElement('section');
+          section.className = 'channel';
+          section.id = id;
+          section.innerHTML = `<div class="channel-header"><h3>${hook}</h3><span class="channel-number">CH ${String(index + 1).padStart(2, '0')} · ${category.sounds.length} CLIPS</span></div>`;
+
+          const list = document.createElement('ol');
+          list.className = 'clip-list';
+          list.setAttribute('role', 'list');
+          category.sounds.forEach(sound => {
+            const item = document.createElement('li');
+            item.className = 'clip';
+            const button = document.createElement('button');
+            button.className = 'clip-button';
+            button.type = 'button';
+            button.innerHTML = `<span class="play-icon">${playIcon}</span><span class="clip-label"></span><span class="clip-duration">MP3</span>`;
+            button.querySelector('.clip-label').textContent = sound.label;
+            button.setAttribute('aria-label', `Play: ${sound.label}`);
+            button.addEventListener('click', () => {
+              if (button === activeButton) audio.paused ? audio.play() : audio.pause();
+              else selectClip(button, sound);
+            });
+            item.append(button);
+            list.append(item);
+          });
+          section.append(list);
+          channels.append(section);
+        });
+      })
+      .catch(error => {
+        const channels = document.querySelector('#channels');
+        channels.innerHTML = '<p class="error">The receiver could not load the sound-pack manifest. Serve this directory over HTTP and try again.</p>';
+        console.error(error);
+      });
+  </script>
+</body>
+</html>
